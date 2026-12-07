@@ -1,12 +1,12 @@
-# TLC1 / QYY7 Command Center
+# TLC1/QYY7 ZoneRa
 
 One Tampermonkey script for the TLC1 and QYY7 floor teams.
 Built by **Justice Menyah (jmenyah)**.
 
 > **Internal use only.** It works on internal Amazon sites (FCLM, Zone RA, Rodeo, SSP) and only for people signed in with Midway.
 
-**Version:** 1.74.0
-**File to install:** `TLC1_QYY7_Command_Center.user.js` (the only script)
+**Version:** 2.0.0
+**File to install:** `TLC1_QYY7_ZoneRa.user.js` (the only script)
 
 ## What it does
 
@@ -19,13 +19,13 @@ Built by **Justice Menyah (jmenyah)**.
 
 1. Install **Tampermonkey** in Chrome, Edge or Firefox.
 2. Open this link and click **Install**:
-   https://raw.githubusercontent.com/justicemenyah/TLC1-QYY7-ZoneRa/main/TLC1_QYY7_Command_Center.user.js
+   https://raw.githubusercontent.com/justicemenyah/TLC1-QYY7-ZoneRa/main/TLC1_QYY7_ZoneRa.user.js
 3. If Tampermonkey asks to connect to a site (FCLM, Zone RA, GitHub), click **Always allow**.
-4. If you have the old **TLC1/QYY7 ZoneRa** or **ZoneRa Quick Move** script, delete it (Tampermonkey → Dashboard → 🗑). Otherwise you will see two panels on Zone RA.
+4. If you have an older version of this script (**TLC1 / QYY7 Command Center** by Justice Menyah, or **ZoneRa Quick Move**), delete it (Tampermonkey → Dashboard → 🗑). Otherwise you will see two dashboards.
 
 ## Updates
 
-- When a new version is ready, a **green flashing ⬆ v1.x.x** button shows the new version. Click it, then click **Update** in Tampermonkey.
+- When a new version is ready, a **green flashing ⬆ v2.x.x** button shows the new version. Click it, then click **Update** in Tampermonkey.
 - Or: Tampermonkey → Dashboard → Utilities → **Check for userscript updates**.
 - Your settings, goals and weekly plan stay after an update.
 
@@ -48,13 +48,12 @@ More AAs → lower goal per AA. Fewer AAs → higher goal per AA.
 
 ## How to make a change
 
-1. Edit `TLC1_QYY7_Command_Center.user.js` in GitHub (✏️ **Edit**).
-2. Raise `// @version` near the top (for example 1.74.0 → 1.74.1). If the number does not go up, nobody gets the update.
+1. Edit `TLC1_QYY7_ZoneRa.user.js` in GitHub (✏️ **Edit**).
+2. Raise `// @version` near the top (for example 2.0.0 → 2.0.1). If the number does not go up, nobody gets the update.
 3. Add a line to **Changes** below.
 4. Click **Commit changes**.
 
 ## Changes
 
-- **1.74.0** - The Zone RA tools are now inside this script: one script, one update. Shared weekly plan. Green flashing ⬆ update button on Zone RA too.
-- **1.73.x** - Update links point to this repo. Example names in the manager boxes are generic.
-- **Zone RA tools (before 1.74.0)** - One-step move, rates under each AA, path goals, weekly plan upload, goal per AA by headcount, round icon, update check.
+- **2.0.0** - New name: **TLC1/QYY7 ZoneRa** (file `TLC1_QYY7_ZoneRa.user.js`). One script for the dashboard and the Zone RA tools, one update. Shared weekly plan. Green flashing ⬆ update button.
+- **Before 2.0.0** - Dashboard (FCLM, Rodeo, SSP) and Zone RA tools were two separate scripts: one-step move, rates under each AA, path goals, weekly plan upload, goal per AA by headcount, round icon, update check.
