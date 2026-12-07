@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TLC1/QYY7 ZoneRa
 // @namespace    https://zone-ra.amazon.dev/tlc1-quick-move
-// @version      1.5.2
+// @version      1.5.3
 // @description  Shift goal by VOLUME (weekly plan): goal per AA adjusts to the AAs staffed now. Weekly plan upload (PDF/Excel/CSV): goals for every shift, with your own goals on top. Move an AA from one path to another (Sort → Dock, any area) in one step, with no remove/copy/paste. Shows each AA's FCLM rate on their card and the top performers for each path. By Justice Menyah (jmenyah).
 // @author       Justice Menyah (jmenyah)
 // @homepageURL  https://github.com/justicemenyah/TLC1-QYY7-ZoneRa
@@ -15,14 +15,16 @@
 // @grant        GM_xmlhttpRequest
 // @grant        GM_getValue
 // @grant        GM_setValue
+// @grant        GM_info
 // @grant        unsafeWindow
 // @connect      fclm-portal.amazon.com
+// @connect      raw.githubusercontent.com
 // @run-at       document-idle
 // ==/UserScript==
 
 (function () {
   'use strict';
-  const VER = '1.5.2';
+  const VER = '1.5.3';
   const PM = location.pathname.match(/^\/roster\/([^/]+)\/([^/]+)\/([^/]+)\/?/);
   if (!PM) return;
   const B = PM[1], D = PM[2], A = PM[3], BOARD = 'live', WH = B.toUpperCase();
@@ -72,7 +74,7 @@
       lang: 'Language', topn: 'Top how many', minh: 'Min. hours to rank', badges: 'Show rate on AA cards', sectop: 'Show top performers on each path',
       shifts: 'Shift times', day: 'Day', night: 'Night', procs: 'FCLM processes for this area (Name=ID, one per line)', saved: 'Saved',
       save: 'Save', reset: 'Reset', errors: 'Could not read', where: 'Where now', process: 'Process', since: 'since',
-      find_path: 'Type to find a path (e.g. linea1)', flow_goal: 'Shift goal', expected: 'Expected', done_v: 'Done', hc_now: 'AAs now', hc_plan: 'plan', per_aa: 'Goal per AA', needed: 'Needed now', of_h: 'of', per_aa_hint: 'Goal per AA = volume goal ÷ (shift hours × AAs staffed now). More AAs → lower goal per AA; fewer AAs → higher.', our_vol: 'Our volume', hc_over: 'AAs (empty = count from Zone RA)', counted: 'Paths counted', wp_up_hint: 'Upload the weekly plan (📅 Plan tab) to see the shift goal.', flow_bar: 'Show the shift-goal bar on the page', left: 'left', plan: 'Plan', wp_upload: 'Upload weekly plan (PDF, Excel or CSV)', wp_reading: 'Reading the plan…', wp_saved: 'Saved', wp_weeks: 'Saved weeks', wp_none: 'No weekly plan for this shift yet. Upload the weekly plan PDF (LP) — the goals of every day and night are saved.', wp_shift: 'This shift', wp_sec: 'Process', wp_rate: 'Plan rate', wp_ours: 'Our goal', wp_hc: 'HC needed', wp_vol: 'Volume', wp_used: 'used on this page', wp_del: 'Delete', wp_ours_hint: 'Type a higher goal (e.g. 240 instead of 200). Empty = plan rate. It stays until you clear it.', wp_map: 'Which plan process each FCLM process uses (FCLM name = plan process)', wp_from: 'from the weekly plan', ours: 'our goal', wp_err_header: 'Could not find the Day / Night shift header row in the file', wp_err_lib: 'File reader library did not load. Reinstall the script or use Excel / CSV.', wp_other: 'Other processes in the plan', wp_src: 'Goal source',  goal: 'Goal', set_goal: 'Set goal', goal_q: 'Goal rate for', goal_hint: 'Leave empty to use the FCLM plan.', plan_src: 'FCLM plan', manual: 'your goal', of_goal: 'of goal', now_rate: 'Now', no_procs: 'No FCLM processes set for this page. Add them in Settings.', goal_col: 'Goal (empty = FCLM plan)', cancel: 'Cancel', no_rate: 'no rate', smaller: 'Smaller', bigger: 'Bigger', minimize: 'Minimize', restore: 'Open', reset_pos: 'Move back to the corner', drag_hint: 'Drag here to move · double-click to minimize',
+      find_path: 'Type to find a path (e.g. linea1)', upd_avail: 'Update available', upd_click: 'click to install', upd_latest: 'You have the latest version', upd_err: 'Could not check for updates (GitHub)', upd_chk: 'Check for updates', upd_checking: 'Checking…', flow_goal: 'Shift goal', expected: 'Expected', done_v: 'Done', hc_now: 'AAs now', hc_plan: 'plan', per_aa: 'Goal per AA', needed: 'Needed now', of_h: 'of', per_aa_hint: 'Goal per AA = volume goal ÷ (shift hours × AAs staffed now). More AAs → lower goal per AA; fewer AAs → higher.', our_vol: 'Our volume', hc_over: 'AAs (empty = count from Zone RA)', counted: 'Paths counted', wp_up_hint: 'Upload the weekly plan (📅 Plan tab) to see the shift goal.', flow_bar: 'Show the shift-goal bar on the page', left: 'left', plan: 'Plan', wp_upload: 'Upload weekly plan (PDF, Excel or CSV)', wp_reading: 'Reading the plan…', wp_saved: 'Saved', wp_weeks: 'Saved weeks', wp_none: 'No weekly plan for this shift yet. Upload the weekly plan PDF (LP) — the goals of every day and night are saved.', wp_shift: 'This shift', wp_sec: 'Process', wp_rate: 'Plan rate', wp_ours: 'Our goal', wp_hc: 'HC needed', wp_vol: 'Volume', wp_used: 'used on this page', wp_del: 'Delete', wp_ours_hint: 'Type a higher goal (e.g. 240 instead of 200). Empty = plan rate. It stays until you clear it.', wp_map: 'Which plan process each FCLM process uses (FCLM name = plan process)', wp_from: 'from the weekly plan', ours: 'our goal', wp_err_header: 'Could not find the Day / Night shift header row in the file', wp_err_lib: 'File reader library did not load. Reinstall the script or use Excel / CSV.', wp_other: 'Other processes in the plan', wp_src: 'Goal source',  goal: 'Goal', set_goal: 'Set goal', goal_q: 'Goal rate for', goal_hint: 'Leave empty to use the FCLM plan.', plan_src: 'FCLM plan', manual: 'your goal', of_goal: 'of goal', now_rate: 'Now', no_procs: 'No FCLM processes set for this page. Add them in Settings.', goal_col: 'Goal (empty = FCLM plan)', cancel: 'Cancel', no_rate: 'no rate', smaller: 'Smaller', bigger: 'Bigger', minimize: 'Minimize', restore: 'Open', reset_pos: 'Move back to the corner', drag_hint: 'Drag here to move · double-click to minimize',
     },
     es: {
       title: 'TLC1/QYY7 ZoneRa', move: 'Mover', top: 'Top', log: 'Historial', set: 'Ajustes',
@@ -88,7 +90,7 @@
       lang: 'Idioma', topn: 'Cuántos en el Top', minh: 'Horas mínimas para el ranking', badges: 'Mostrar rate en las tarjetas', sectop: 'Mostrar top en cada path',
       shifts: 'Horario de turnos', day: 'Día', night: 'Noche', procs: 'Procesos de FCLM para esta área (Nombre=ID, uno por línea)', saved: 'Guardado',
       save: 'Guardar', reset: 'Restablecer', errors: 'No se pudo leer', where: 'Dónde está', process: 'Proceso', since: 'desde',
-      find_path: 'Escribe para buscar un path (ej. linea1)', flow_goal: 'Meta del turno', expected: 'Esperado', done_v: 'Hecho', hc_now: 'AAs ahora', hc_plan: 'plan', per_aa: 'Meta por AA', needed: 'Se necesita ahora', of_h: 'de', per_aa_hint: 'Meta por AA = volumen meta ÷ (horas del turno × AAs asignados ahora). Más AAs → meta por AA más baja; menos AAs → más alta.', our_vol: 'Nuestro volumen', hc_over: 'AAs (vacío = contar en Zone RA)', counted: 'Paths que cuentan', wp_up_hint: 'Sube el plan semanal (pestaña 📅 Plan) para ver la meta del turno.', flow_bar: 'Mostrar la barra de meta del turno en la página', left: 'faltan', plan: 'Plan', wp_upload: 'Subir el plan semanal (PDF, Excel o CSV)', wp_reading: 'Leyendo el plan…', wp_saved: 'Guardado', wp_weeks: 'Semanas guardadas', wp_none: 'Todavía no hay plan semanal para este turno. Sube el PDF del plan semanal (LP) — se guardan las metas de cada día y noche.', wp_shift: 'Este turno', wp_sec: 'Proceso', wp_rate: 'Rate del plan', wp_ours: 'Nuestra meta', wp_hc: 'HC necesario', wp_vol: 'Volumen', wp_used: 'se usa en esta página', wp_del: 'Borrar', wp_ours_hint: 'Escribe una meta más alta (ej. 240 en vez de 200). Vacío = rate del plan. Se queda hasta que la borres.', wp_map: 'Qué proceso del plan usa cada proceso de FCLM (nombre FCLM = proceso del plan)', wp_from: 'del plan semanal', ours: 'nuestra meta', wp_err_header: 'No se encontró la fila de turnos Day / Night en el archivo', wp_err_lib: 'No cargó el lector de archivos. Reinstala el script o usa Excel / CSV.', wp_other: 'Otros procesos del plan', wp_src: 'De dónde viene la meta',  goal: 'Meta', set_goal: 'Poner meta', goal_q: 'Rate meta para', goal_hint: 'Déjalo vacío para usar el plan de FCLM.', plan_src: 'plan de FCLM', manual: 'tu meta', of_goal: 'de la meta', now_rate: 'Ahora', no_procs: 'No hay procesos de FCLM para esta página. Agrégalos en Ajustes.', goal_col: 'Meta (vacío = plan de FCLM)', cancel: 'Cancelar', no_rate: 'sin rate', smaller: 'Más chico', bigger: 'Más grande', minimize: 'Minimizar', restore: 'Abrir', reset_pos: 'Regresar a la esquina', drag_hint: 'Arrastra aquí para mover · doble clic para minimizar',
+      find_path: 'Escribe para buscar un path (ej. linea1)', upd_avail: 'Actualización disponible', upd_click: 'clic para instalar', upd_latest: 'Ya tienes la última versión', upd_err: 'No se pudo revisar si hay actualización (GitHub)', upd_chk: 'Buscar actualización', upd_checking: 'Revisando…', flow_goal: 'Meta del turno', expected: 'Esperado', done_v: 'Hecho', hc_now: 'AAs ahora', hc_plan: 'plan', per_aa: 'Meta por AA', needed: 'Se necesita ahora', of_h: 'de', per_aa_hint: 'Meta por AA = volumen meta ÷ (horas del turno × AAs asignados ahora). Más AAs → meta por AA más baja; menos AAs → más alta.', our_vol: 'Nuestro volumen', hc_over: 'AAs (vacío = contar en Zone RA)', counted: 'Paths que cuentan', wp_up_hint: 'Sube el plan semanal (pestaña 📅 Plan) para ver la meta del turno.', flow_bar: 'Mostrar la barra de meta del turno en la página', left: 'faltan', plan: 'Plan', wp_upload: 'Subir el plan semanal (PDF, Excel o CSV)', wp_reading: 'Leyendo el plan…', wp_saved: 'Guardado', wp_weeks: 'Semanas guardadas', wp_none: 'Todavía no hay plan semanal para este turno. Sube el PDF del plan semanal (LP) — se guardan las metas de cada día y noche.', wp_shift: 'Este turno', wp_sec: 'Proceso', wp_rate: 'Rate del plan', wp_ours: 'Nuestra meta', wp_hc: 'HC necesario', wp_vol: 'Volumen', wp_used: 'se usa en esta página', wp_del: 'Borrar', wp_ours_hint: 'Escribe una meta más alta (ej. 240 en vez de 200). Vacío = rate del plan. Se queda hasta que la borres.', wp_map: 'Qué proceso del plan usa cada proceso de FCLM (nombre FCLM = proceso del plan)', wp_from: 'del plan semanal', ours: 'nuestra meta', wp_err_header: 'No se encontró la fila de turnos Day / Night en el archivo', wp_err_lib: 'No cargó el lector de archivos. Reinstala el script o usa Excel / CSV.', wp_other: 'Otros procesos del plan', wp_src: 'De dónde viene la meta',  goal: 'Meta', set_goal: 'Poner meta', goal_q: 'Rate meta para', goal_hint: 'Déjalo vacío para usar el plan de FCLM.', plan_src: 'plan de FCLM', manual: 'tu meta', of_goal: 'de la meta', now_rate: 'Ahora', no_procs: 'No hay procesos de FCLM para esta página. Agrégalos en Ajustes.', goal_col: 'Meta (vacío = plan de FCLM)', cancel: 'Cancelar', no_rate: 'sin rate', smaller: 'Más chico', bigger: 'Más grande', minimize: 'Minimizar', restore: 'Abrir', reset_pos: 'Regresar a la esquina', drag_hint: 'Arrastra aquí para mover · doble clic para minimizar',
     },
   };
   const t = k => (TX[CFG.lang] || TX.en)[k] || TX.en[k] || k;
@@ -224,6 +226,37 @@
     const rm = W.rosterManager;
     try { if (rm && rm.loadCurrentStaffing) rm.loadCurrentStaffing(); if (rm && rm.loadAvailableAssociates) rm.loadAvailableAssociates(); } catch (e) {}
     setTimeout(decorate, 1500);
+  }
+
+
+  /* ---------- update check: flashing green ⬆ with the new version when GitHub has a newer file ---------- */
+  const UPD_HOME = 'https://raw.githubusercontent.com/justicemenyah/TLC1-QYY7-ZoneRa/main/TLC1_QYY7_ZoneRa.user.js';
+  const updURL = () => { try { if (typeof GM_info !== 'undefined' && GM_info.script && (GM_info.script.downloadURL || GM_info.script.updateURL)) return GM_info.script.downloadURL || GM_info.script.updateURL; } catch (e) {} return UPD_HOME; };
+  const verCmp = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; };
+  let UPD = null, UPDMSG = '';
+  function checkUpd(manual) {
+    try {
+      const last = store.get('zqm_upd', { ts: 0 }), url = updURL();
+      if (!manual && Date.now() - (last.ts || 0) < 30 * 60000) { UPD = last.v && verCmp(last.v, VER) > 0 ? { v: last.v, url } : null; paintUpd(); return; }
+      if (manual) { UPDMSG = t('upd_checking'); paintUpd(); }
+      GM_xmlhttpRequest({ method: 'GET', url: url + (url.indexOf('?') >= 0 ? '&' : '?') + '_t=' + Date.now(), timeout: 15000, headers: { 'Cache-Control': 'no-cache' },
+        onload: r => { const m = /@version\s+([\d.]+)/.exec(r.responseText || ''); if (!m || r.status >= 400) { if (manual) { UPDMSG = '⚠ ' + t('upd_err'); paintUpd(); } return; }
+          store.set('zqm_upd', { ts: Date.now(), v: m[1] }); UPD = verCmp(m[1], VER) > 0 ? { v: m[1], url } : null;
+          UPDMSG = manual ? (UPD ? '⬆ ' + t('upd_avail') + ' v' + m[1] : '✔ ' + t('upd_latest') + ' (v' + VER + ')') : ''; paintUpd(); },
+        onerror: () => { if (manual) { UPDMSG = '⚠ ' + t('upd_err'); paintUpd(); } },
+        ontimeout: () => { if (manual) { UPDMSG = '⚠ ' + t('upd_err'); paintUpd(); } } });
+    } catch (e) { console.warn('[TLC1/QYY7 ZoneRa] update', e); }
+  }
+  function updBtn() {
+    return UPD ? `<button class="hb zupd new" data-a="upd" title="${esc(t('upd_avail') + ' v' + UPD.v + ' — ' + t('upd_click'))}">⬆ v${esc(UPD.v)}</button>`
+      : `<button class="hb zupd" data-a="upd" title="${esc(t('upd_chk') + ' · v' + VER)}">v${VER}</button>`;
+  }
+  let updPainted = '';
+  function paintUpd() {
+    const key = (UPD ? UPD.v : '-') + '|' + CFG.open;
+    root.classList.toggle('upd', !!UPD);
+    if (key !== updPainted) { updPainted = key; shell(); placeRoot(); }
+    if (UPDMSG) { const el = $('#zqm-st'); if (el) { el.textContent = UPDMSG; el.title = UPDMSG; } setTimeout(() => { UPDMSG = ''; paintStatus(); }, 6000); }
   }
 
   /* ---------- weekly plan (same reader as the Command Center) ---------- */
@@ -460,7 +493,7 @@
   }
 
 
-  /* ---------- shift goal by VOLUME (same method as the OB FCLM Report): the volume goal stays, the goal per AA follows the AAs staffed now ---------- */
+  /* ---------- shift goal by VOLUME: the volume goal stays, the goal per AA follows the AAs staffed now ---------- */
   const FLOWS = {
     TLC1: [
       { id: 'sort', plan: 'RC Sort', pages: ['ob/sort'], done: ['Manual Sort -Total'], procs: ['Manual Sort -Total'], metric: 'UPH', vol: ['Assigned Capacity', 'Assumed Assigned', 'Assumed Capacity (Units)'] },
@@ -925,7 +958,12 @@
 #zqm.min{width:54px!important;height:54px!important;min-width:0;min-height:0;resize:none;border-radius:50%;background:#2f80ed;border:2px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 #zqm.min .hd.ic{width:100%;height:100%;padding:0;border-radius:50%;background:transparent;justify-content:center;font-size:24px;font-weight:700;color:#fff;cursor:grab;position:relative}
 #zqm.min .hd.ic i{position:absolute;right:-4px;top:-6px;font-style:normal;font-size:14px}
-#zqm.min .hd.ic:hover{background:rgba(255,255,255,.15)}#zqm.min .tabs,#zqm.min .bd{display:none}#zqm.min .hd{border-radius:12px}
+#zqm.min .hd.ic:hover{background:rgba(255,255,255,.15)}
+#zqm .hb.zupd{font:700 calc(11px*var(--zz,1)) Consolas,monospace;padding:0 6px;color:#aab4c5}
+#zqm .hb.zupd.new{background:#16a34a;color:#fff;animation:zqmblink 1s ease-in-out infinite}
+#zqm.min.upd{background:#16a34a;animation:zqmblink 1s ease-in-out infinite}
+#zqm.min .zupdb{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);background:#fff;color:#15803d;border:0;border-radius:8px;padding:0 4px;font:800 10px/14px Consolas,monospace;cursor:pointer;white-space:nowrap}
+@keyframes zqmblink{0%,100%{box-shadow:0 0 0 0 rgba(22,163,74,.9);filter:brightness(1)}50%{box-shadow:0 0 0 7px rgba(22,163,74,0);filter:brightness(1.25)}}#zqm.min .tabs,#zqm.min .bd{display:none}#zqm.min .hd{border-radius:12px}
 .zqm-mv{position:absolute!important;top:2px!important;right:2px!important;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:#2f80ed;color:#fff;font-size:13px;font-weight:700;cursor:pointer;z-index:5;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .zqm-mv:hover{background:#1b5fc1}
 .zqm-rate{margin:2px auto 1px;font:11px/1.15 "Segoe UI",Arial,sans-serif;padding:2px 3px;border-radius:6px;color:#111;text-align:center;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}
@@ -985,13 +1023,13 @@
   new ResizeObserver(() => { if (!CFG.open || !root.isConnected) return; clearTimeout(szT); szT = setTimeout(() => { const w = root.offsetWidth, h = root.offsetHeight; if (w > 200 && h > 120 && (!CFG.size || CFG.size.w !== w || CFG.size.h !== h)) { CFG.size = { w, h }; save(); } }, 400); }).observe(root);
 
   function shell() {
-    root.className = CFG.open ? '' : 'min';
+    root.className = (CFG.open ? '' : 'min') + (UPD ? ' upd' : '');
     applySize();
     if (!CFG.open) {   // minimized = a small round icon you can drag anywhere; click it to open
-      root.innerHTML = `<div class="hd ic" title="${esc(t('title') + ' · ' + t('restore') + ' · ' + t('drag_hint'))}">⇄${RATES && RATES.wp ? '<i>📅</i>' : ''}</div>`;
+      root.innerHTML = `<div class="hd ic" title="${esc(t('title') + ' · ' + t('restore') + ' · ' + t('drag_hint'))}">⇄${RATES && RATES.wp ? '<i>📅</i>' : ''}${UPD ? `<button class="zupdb" data-a="upd" title="${esc(t('upd_avail') + ' v' + UPD.v + ' — ' + t('upd_click'))}">⬆${esc(UPD.v)}</button>` : ''}</div>`;
       return;
     }
-    root.innerHTML = `<div class="hd" title="${esc(t('drag_hint'))}"><b>✥ ⇄ ${t('title')}</b><span class="st" id="zqm-st"></span>${CFG.open ? `<button class="hb" data-a="zout" title="${esc(t('smaller'))}">A−</button><button class="hb" data-a="zin" title="${esc(t('bigger'))}">A+</button><button class="hb" data-a="home" title="${esc(t('reset_pos'))}">⌂</button>` : ''}<button class="hb" data-a="min" title="${esc(CFG.open ? t('minimize') : t('restore'))}">${CFG.open ? '—' : '▢'}</button></div>
+    root.innerHTML = `<div class="hd" title="${esc(t('drag_hint'))}"><b>✥ ⇄ ${t('title')}</b><span class="st" id="zqm-st"></span>${updBtn()}${CFG.open ? `<button class="hb" data-a="zout" title="${esc(t('smaller'))}">A−</button><button class="hb" data-a="zin" title="${esc(t('bigger'))}">A+</button><button class="hb" data-a="home" title="${esc(t('reset_pos'))}">⌂</button>` : ''}<button class="hb" data-a="min" title="${esc(CFG.open ? t('minimize') : t('restore'))}">${CFG.open ? '—' : '▢'}</button></div>
       <div class="tabs">${['move', 'top', 'plan', 'log', 'set'].map(k => `<button data-tab="${k}" class="${CFG.tab === k ? 'on' : ''}">${{ move: '⇄ ', top: '🏆 ', plan: '📅 ', log: '📜 ', set: '⚙ ' }[k]}${t(k)}</button>`).join('')}</div>
       <div class="bd" id="zqm-bd"></div><span class="grip">◢</span>`;
     paintStatus(); paintTab();
@@ -1174,6 +1212,7 @@
   async function onPanelClick(e) {
     const tb = e.target.closest('[data-tab]'); if (tb) { CFG.tab = tb.dataset.tab; CFG.open = true; save(); shell(); return; }
     const a = e.target.closest('[data-a]'); const act = a && a.dataset.a;
+    if (act === 'upd') { e.preventDefault(); e.stopPropagation(); if (UPD) window.open(UPD.url, '_blank'); else checkUpd(true); return; }
     if (act === 'min') { CFG.open = !CFG.open; save(); shell(); placeRoot(); return; }
     if (act === 'zin' || act === 'zout') { const z = Math.round(((CFG.zoom || 1) + (act === 'zin' ? 0.1 : -0.1)) * 10) / 10; CFG.zoom = Math.max(0.7, Math.min(1.8, z));
       if (CFG.size) CFG.size = { w: Math.round(CFG.size.w * (act === 'zin' ? 1.1 : 0.9)), h: Math.round(CFG.size.h * (act === 'zin' ? 1.1 : 0.9)) }; save(); shell(); placeRoot(); return; }
@@ -1217,7 +1256,7 @@
     });
   }
   dragBy(root, '.hd', p => { CFG.pos = p; save(); });
-  root.addEventListener('click', e => { if (!CFG.open && e.target.closest('.hd.ic') && !root._moved) { CFG.open = true; save(); shell(); placeRoot(); } });
+  root.addEventListener('click', e => { if (!CFG.open && e.target.closest('.hd.ic') && !e.target.closest('[data-a="upd"]') && !root._moved) { CFG.open = true; save(); shell(); placeRoot(); } });
   root.addEventListener('dblclick', e => { if (e.target.closest('.hd') && !e.target.closest('button')) { CFG.open = !CFG.open; save(); shell(); placeRoot(); } });
 
   /* ---------- quick pop-up next to the mouse (opens from the blue ⇄ on a card) ---------- */
@@ -1313,6 +1352,7 @@
 
   /* ---------- start ---------- */
   try { shell(); placeRoot(); } catch (e) { console.warn('[TLC1/QYY7 ZoneRa] start', e); }
+  setTimeout(() => checkUpd(false), 4000); setInterval(() => checkUpd(false), 30 * 60000);
   let moT = null;
   new MutationObserver(muts => { if (muts.every(m => root.contains(m.target) || (POP && POP.contains(m.target)) || (m.target.closest && m.target.closest('.zqm-rate,.zqm-goal,.zqm-sectop,#zqm-flowbar')))) return; clearTimeout(moT); moT = setTimeout(decorate, 400); }).observe(document.body, { childList: true, subtree: true });
   decorate();
