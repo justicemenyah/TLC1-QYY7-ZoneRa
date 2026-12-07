@@ -1,9 +1,0 @@
-# never commit these
-*.pdf
-*.xlsx
-*.csv
-*.har
-*.log
-.DS_Store
-Thumbs.db
-node_modules/
