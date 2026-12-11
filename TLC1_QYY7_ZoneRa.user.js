@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TLC1/QYY7 ZoneRa
 // @namespace    https://zone-ra.amazon.dev/tlc1-quick-move
-// @version      2.0.0
+// @version      2.1.0
 // @description  TLC1/QYY7 ZoneRa by Justice Menyah (jmenyah). One dashboard for TLC1 + QYY7: live Flow charts, IB/OB rates, metrics, OB stages, QYY7 CPT monitor, SSP dock loads (TLC1 + QYY7), attendance, top performers by time block, daily plan and end-of-shift. EN/ES. Weekly plan upload (PDF/Excel/CSV). Auto-fit to screen. FCLM page tools (node switch, intraday, highlighter, 12h). Page-aware: full dashboard on Process Path Rollup, page tools elsewhere. Zone RA: move an AA in one step, rates under each AA, goal per AA by headcount (TLC1/QYY7 ZoneRa).
 // @author       Justice Menyah (jmenyah)
 // @homepageURL  https://github.com/justicemenyah/TLC1-QYY7-ZoneRa
@@ -82,7 +82,7 @@
   /* =====================================================================
    * 0. ENVIRONMENT
    * ===================================================================== */
-  const VERSION = '2.0.0';
+  const VERSION = '2.1.0';
   const AUTHOR = 'Justice Menyah';
   const W = (typeof unsafeWindow !== 'undefined') ? unsafeWindow : window;
   const HOST = location.hostname;
@@ -231,7 +231,7 @@
 
   const DEFAULTS = {
     ssp: { on: true, utcLocal: true, freshMin: 20, aheadH: 12, autoOpen: true, pollSec: 60, notify: { dash: true, desk: true, slack: false } },
-    lang: 'en', site: 'TLC1', nodes: ['TLC1', 'QYY7'], refreshMin: 5, green: 95, yellow: 85, zoom: 1, autoFit: true, theme: 'vantage', glass: false, glow: false, miniStyle: 'square', time12: false, dock: { on: true, colors: true, autoGo: true, pos: 'inline', posBy: { ppr: 'top' }, hl: 'goal', scale: 1.1 }, barH: 62, pids: {}, update: { url: '', every: 5 / 60 }, td: { hideOn: true, hideMin: 30, who: true, review: true, info: true, totBatch: true }, panelPages: ['ppr'], colors: { preset: 'solid', ib: '#F26B00', ob: '#1F6FFF' }, tvSec: 20, tvSlides: ['kpi', 'rates', 'flow', 'top', 'att', 'cpt'], links: { atoz: '', atozMgr: 'https://atoz.amazon.work/profile', timecard: '', adapt: '' }, slack: { channel: 'https://app.slack.com/client/T016NEJQWE9/C0CPPHSR51S', name: '#my-notes-tlc1', webhook: '', useApp: false }, panelAll: true,
+    lang: 'en', site: 'TLC1', nodes: ['TLC1', 'QYY7'], refreshMin: 5, green: 95, yellow: 85, zoom: 1, autoFit: true, theme: 'vantage', glass: false, glow: false, miniStyle: 'square', time12: false, dock: { on: true, colors: true, autoGo: true, pos: 'inline', posBy: { ppr: 'top' }, hl: 'goal', scale: 1.1 }, barH: 62, pids: {}, update: { url: '', every: 5 / 60 }, td: { hideOn: true, hideMin: 30, who: true, review: true, info: true, totBatch: true }, panelPages: ['ppr'], colors: { preset: 'solid', ib: '#F26B00', ob: '#1F6FFF' }, tvSec: 20, tvSlides: ['kpi', 'rates', 'flow', 'top', 'att', 'cpt'], links: { atoz: '', atozMgr: 'https://atoz.amazon.work/profile', timecard: '', adapt: '' }, slack: { channel: '', name: '', webhook: '', useApp: false }, panelAll: true,
     shifts: {
       day:   { start: '07:00', end: '19:00', breaks: [['10:30', '11:00'], ['15:00', '15:30']], blocks: [['07:00', '11:30'], ['11:30', '15:30'], ['15:30', '19:00']] },
       night: { start: '19:00', end: '05:30', breaks: [['23:30', '00:00'], ['03:00', '03:30']], blocks: [['19:00', '23:30'], ['23:30', '03:30'], ['03:30', '05:30']] },
@@ -4180,7 +4180,7 @@
     r.tout = lines.concat(add.map(x => x.route + ' | ' + x.vrid + ' | ' + (x.pal == null ? '' : x.pal))).join('\n'); setEosR(sh, r);
     return { added: add.length, dup: list.length - add.length, filled };
   }
-  const SLACK_TEAM = 'T016NEJQWE9', SLACK_TEST_CH = 'https://app.slack.com/client/T016NEJQWE9/C0CPPHSR51S';  // #my-notes-tlc1 (private test channel)
+  const SLACK_TEAM = '';
   const IDX_URL = 'https://prod-na.us-east-1.idx-website.aft.amazon.dev/en_US/' + CFG.site + '/day-schedule?view=grid';
 
   // ---------- v1.40 TOT check log (filled from TOT Quick Code on Time Details) → one image in the EOS ----------
@@ -4253,7 +4253,7 @@
   function slackLinks() {
     const ch = String((CFG.slack || {}).channel || '').trim(); if (!ch) return null;
     const team = (/\b(T[A-Z0-9]{8,})\b/.exec(ch) || [])[1] || SLACK_TEAM, cid = (/\b([CG][A-Z0-9]{8,})\b/.exec(ch) || [])[1];
-    return { web: cid ? 'https://app.slack.com/client/' + team + '/' + cid : ch, app: cid ? 'slack://channel?team=' + team + '&id=' + cid : ch, cid, team };
+    return { web: cid && team ? 'https://app.slack.com/client/' + team + '/' + cid : ch, app: cid ? 'slack://channel?team=' + team + '&id=' + cid : ch, cid, team };
   }
   function slackOpen() {
     const l = slackLinks(); if (!l) return false;
@@ -5951,7 +5951,7 @@ img.tcc-sq{margin:6px 0 0 22px!important;border-radius:12px!important;width:132p
         <label>🅰️ ${t('atoz_tpl')} <input data-cfg="links.atoz" value="${esc((CFG.links || {}).atoz || '')}" placeholder="https://atoz.amazon.work/...{login}..." style="flex:1"></label></fieldset>
       <fieldset><legend>💬 Slack</legend><div class="hint">${t('slack_cfg_hint')}</div>
         <label>${t('slack_chan')} <input data-cfg="slack.channel" value="${esc((CFG.slack || {}).channel || '')}" placeholder="https://amzn-ops.slack.com/archives/C0XXXXXXX" style="flex:1"></label>
-        <label>${t('slack_name')} <input data-cfg="slack.name" value="${esc((CFG.slack || {}).name || '')}" placeholder="#my-notes-tlc1" style="width:14em"></label>
+        <label>${t('slack_name')} <input data-cfg="slack.name" value="${esc((CFG.slack || {}).name || '')}" placeholder="#your-channel" style="width:14em"></label>
         <label><input type="checkbox" data-cfg="slack.useApp"${(CFG.slack || {}).useApp ? ' checked' : ''}> ${t('slack_use_app')}</label>
         <label>${t('slack_wh')} <input data-cfg="slack.webhook" value="${esc((CFG.slack || {}).webhook || '')}" placeholder="https://hooks.slack.com/..." style="flex:1"></label></fieldset>
       ${colorSettingsHTML()}
@@ -6873,7 +6873,7 @@ img.tcc-sq{margin:6px 0 0 22px!important;border-radius:12px!important;width:132p
 (function () {
   const zoneRa = function () {
   'use strict';
-  const VER = (() => { try { return GM_info.script.version || '2.0.0'; } catch (e) { return '2.0.0'; } })();
+  const VER = (() => { try { return GM_info.script.version || '2.1.0'; } catch (e) { return '2.1.0'; } })();
   if (location.hostname !== 'zone-ra.amazon.dev') return;
   const PM = location.pathname.match(/^\/roster\/([^/]+)\/([^/]+)\/([^/]+)\/?/);
   if (!PM) return;
@@ -6920,11 +6920,11 @@ img.tcc-sq{margin:6px 0 0 22px!important;border-radius:12px!important;width:132p
       conflict: 'Staffing conflict', override_q: 'Override and move anyway?', put_back: 'Put back in', put_back_failed: 'Could not put back. Check Zone RA.',
       moving: 'Moving…', done: 'Done', undo: 'Undo', copy: 'Copy', copied: 'Copied', no_moves: 'No moves yet today.',
       rates_at: 'Rates', updated: 'updated', refresh: 'Refresh rates', loading: 'Loading rates…', fclm_login: 'Sign in to FCLM, then refresh',
-      show_all: 'Show all', rate_by: 'Rate by', no_rates: 'No rates yet for this shift.', hrs: 'h', rank_of: 'of', move_this: 'Move this AA',
+      show_all: 'Show all', rate_by: 'Rate by', rate_set: 'rate settings', rate_cfg: 'Rate per AA for each process (Process = UPH / JPH / CPH = goal)', rates_shift: 'Rates this shift', loading_area: 'loading rates…', no_area_hrs: 'no hours here this shift', no_procs_area: 'no FCLM processes set for this area', no_rates: 'No rates yet for this shift.', hrs: 'h', rank_of: 'of', move_this: 'Move this AA',
       lang: 'Language', topn: 'Top how many', minh: 'Min. hours to rank', badges: 'Show rate on AA cards', sectop: 'Show top performers on each path',
       shifts: 'Shift times', day: 'Day', night: 'Night', procs: 'FCLM processes for this area (Name=ID, one per line)', saved: 'Saved',
       save: 'Save', reset: 'Reset', errors: 'Could not read', where: 'Where now', process: 'Process', since: 'since',
-      find_path: 'Type to find a path (e.g. linea1)', upd_avail: 'Update available', upd_click: 'click to install', upd_latest: 'You have the latest version', upd_err: 'Could not check for updates (GitHub)', upd_chk: 'Check for updates', upd_checking: 'Checking…', flow_goal: 'Shift goal', expected: 'Expected', done_v: 'Done', hc_now: 'AAs now', hc_plan: 'plan', per_aa: 'Goal per AA', needed: 'Needed now', of_h: 'of', per_aa_hint: 'Goal per AA = volume goal ÷ (shift hours × AAs staffed now). More AAs → lower goal per AA; fewer AAs → higher.', our_vol: 'Our volume', hc_over: 'AAs (empty = count from Zone RA)', counted: 'Paths counted', wp_up_hint: 'Upload the weekly plan (📅 Plan tab) to see the shift goal.', flow_bar: 'Show the shift-goal bar on the page', left: 'left', plan: 'Plan', wp_upload: 'Upload weekly plan (PDF, Excel or CSV)', wp_reading: 'Reading the plan…', wp_saved: 'Saved', wp_weeks: 'Saved weeks', wp_none: 'No weekly plan for this shift yet. Upload the weekly plan PDF (LP) — the goals of every day and night are saved.', wp_shift: 'This shift', wp_sec: 'Process', wp_rate: 'Plan rate', wp_ours: 'Our goal', wp_hc: 'HC needed', wp_vol: 'Volume', wp_used: 'used on this page', wp_del: 'Delete', wp_ours_hint: 'Type a higher goal (e.g. 240 instead of 200). Empty = plan rate. It stays until you clear it.', wp_map: 'Which plan process each FCLM process uses (FCLM name = plan process)', wp_from: 'from the weekly plan', ours: 'our goal', wp_err_header: 'Could not find the Day / Night shift header row in the file', wp_err_lib: 'File reader library did not load. Reinstall the script or use Excel / CSV.', wp_other: 'Other processes in the plan', wp_src: 'Goal source',  goal: 'Goal', set_goal: 'Set goal', goal_q: 'Goal rate for', goal_hint: 'Leave empty to use the FCLM plan.', plan_src: 'FCLM plan', manual: 'your goal', of_goal: 'of goal', now_rate: 'Now', no_procs: 'No FCLM processes set for this page. Add them in Settings.', goal_col: 'Goal (empty = FCLM plan)', cancel: 'Cancel', no_rate: 'no rate', smaller: 'Smaller', bigger: 'Bigger', minimize: 'Minimize', restore: 'Open', reset_pos: 'Move back to the corner', drag_hint: 'Drag here to move · double-click to minimize',
+      find_path: 'Type to find a path (e.g. linea1)', upd_avail: 'Update available', upd_click: 'click to install', upd_latest: 'You have the latest version', upd_err: 'Could not check for updates (GitHub)', upd_chk: 'Check for updates', upd_checking: 'Checking…', flow_goal: 'Shift goal', expected: 'Expected', done_v: 'Done', hc_now: 'AAs now', hc_plan: 'plan', per_aa: 'Goal per AA', needed: 'Needed now', of_h: 'of', per_aa_hint: 'Goal per AA = volume goal ÷ (shift hours × AAs staffed now). More AAs → lower goal per AA; fewer AAs → higher.', our_vol: 'Our volume', hc_over: 'AAs (empty = count from Zone RA)', counted: 'Paths counted', wp_up_hint: 'Upload the weekly plan (📅 Plan tab) to see the shift goal.', flow_bar: 'Show the shift-goal bar on the page', left: 'left', plan: 'Plan', wp_upload: 'Upload weekly plan (PDF, Excel or CSV)', wp_reading: 'Reading the plan…', wp_saved: 'Saved', wp_weeks: 'Saved weeks', wp_none: 'No weekly plan for this shift yet. Upload the weekly plan PDF (LP) — the goals of every day and night are saved.', wp_shift: 'This shift', wp_sec: 'Process', wp_rate: 'Plan rate', wp_ours: 'Our goal', wp_hc: 'HC needed', wp_vol: 'Volume', wp_used: 'used on this page', wp_del: 'Delete', wp_ours_hint: 'Type a higher goal (e.g. 240 instead of 200). Empty = plan rate. It stays until you clear it.', wp_map: 'Which plan process each FCLM process uses (FCLM name = plan process)', wp_from: 'from the weekly plan', ours: 'our goal', wp_err_header: 'Could not find the Day / Night shift header row in the file', wp_err_lib: 'File reader library did not load. Reinstall the script or use Excel / CSV.', wp_other: 'Other processes in the plan', wp_src: 'Goal source',  goal: 'Goal', set_goal: 'Set goal', goal_q: 'Goal rate for', goal_hint: 'Leave empty to use the FCLM plan.', plan_src: 'FCLM plan', manual: 'your goal', of_goal: 'of goal', now_rate: 'Now', no_procs: 'No FCLM processes set for this page. Add them in Settings.', goal_col: 'Goal (empty = FCLM plan)', cancel: 'Cancel', no_rate: 'no rate', no_hrs: 'FCLM has units but no paid hours yet', chk_hrs: 'Rate much higher than the others: check this AA\'s hours in FCLM', smaller: 'Smaller', bigger: 'Bigger', minimize: 'Minimize', restore: 'Open', reset_pos: 'Move back to the corner', drag_hint: 'Drag here to move · double-click to minimize',
     },
     es: {
       title: 'TLC1/QYY7 ZoneRa', move: 'Mover', top: 'Top', log: 'Historial', set: 'Ajustes',
@@ -6936,11 +6936,11 @@ img.tcc-sq{margin:6px 0 0 22px!important;border-radius:12px!important;width:132p
       conflict: 'Conflicto de staffing', override_q: '¿Hacer Override y mover de todos modos?', put_back: 'Regresado a', put_back_failed: 'No se pudo regresar. Revisa Zone RA.',
       moving: 'Moviendo…', done: 'Listo', undo: 'Deshacer', copy: 'Copiar', copied: 'Copiado', no_moves: 'Todavía no hay movimientos hoy.',
       rates_at: 'Rates', updated: 'actualizado', refresh: 'Actualizar rates', loading: 'Cargando rates…', fclm_login: 'Entra a FCLM y luego actualiza',
-      show_all: 'Ver todos', rate_by: 'Rate por', no_rates: 'Todavía no hay rates en este turno.', hrs: 'h', rank_of: 'de', move_this: 'Mover este AA',
+      show_all: 'Ver todos', rate_by: 'Rate por', rate_set: 'ajustes de rate', rate_cfg: 'Rate por AA de cada proceso (Proceso = UPH / JPH / CPH = meta)', rates_shift: 'Rates de este turno', loading_area: 'cargando rates…', no_area_hrs: 'sin horas aquí en este turno', no_procs_area: 'no hay procesos de FCLM para esta área', no_rates: 'Todavía no hay rates en este turno.', hrs: 'h', rank_of: 'de', move_this: 'Mover este AA',
       lang: 'Idioma', topn: 'Cuántos en el Top', minh: 'Horas mínimas para el ranking', badges: 'Mostrar rate en las tarjetas', sectop: 'Mostrar top en cada path',
       shifts: 'Horario de turnos', day: 'Día', night: 'Noche', procs: 'Procesos de FCLM para esta área (Nombre=ID, uno por línea)', saved: 'Guardado',
       save: 'Guardar', reset: 'Restablecer', errors: 'No se pudo leer', where: 'Dónde está', process: 'Proceso', since: 'desde',
-      find_path: 'Escribe para buscar un path (ej. linea1)', upd_avail: 'Actualización disponible', upd_click: 'clic para instalar', upd_latest: 'Ya tienes la última versión', upd_err: 'No se pudo revisar si hay actualización (GitHub)', upd_chk: 'Buscar actualización', upd_checking: 'Revisando…', flow_goal: 'Meta del turno', expected: 'Esperado', done_v: 'Hecho', hc_now: 'AAs ahora', hc_plan: 'plan', per_aa: 'Meta por AA', needed: 'Se necesita ahora', of_h: 'de', per_aa_hint: 'Meta por AA = volumen meta ÷ (horas del turno × AAs asignados ahora). Más AAs → meta por AA más baja; menos AAs → más alta.', our_vol: 'Nuestro volumen', hc_over: 'AAs (vacío = contar en Zone RA)', counted: 'Paths que cuentan', wp_up_hint: 'Sube el plan semanal (pestaña 📅 Plan) para ver la meta del turno.', flow_bar: 'Mostrar la barra de meta del turno en la página', left: 'faltan', plan: 'Plan', wp_upload: 'Subir el plan semanal (PDF, Excel o CSV)', wp_reading: 'Leyendo el plan…', wp_saved: 'Guardado', wp_weeks: 'Semanas guardadas', wp_none: 'Todavía no hay plan semanal para este turno. Sube el PDF del plan semanal (LP) — se guardan las metas de cada día y noche.', wp_shift: 'Este turno', wp_sec: 'Proceso', wp_rate: 'Rate del plan', wp_ours: 'Nuestra meta', wp_hc: 'HC necesario', wp_vol: 'Volumen', wp_used: 'se usa en esta página', wp_del: 'Borrar', wp_ours_hint: 'Escribe una meta más alta (ej. 240 en vez de 200). Vacío = rate del plan. Se queda hasta que la borres.', wp_map: 'Qué proceso del plan usa cada proceso de FCLM (nombre FCLM = proceso del plan)', wp_from: 'del plan semanal', ours: 'nuestra meta', wp_err_header: 'No se encontró la fila de turnos Day / Night en el archivo', wp_err_lib: 'No cargó el lector de archivos. Reinstala el script o usa Excel / CSV.', wp_other: 'Otros procesos del plan', wp_src: 'De dónde viene la meta',  goal: 'Meta', set_goal: 'Poner meta', goal_q: 'Rate meta para', goal_hint: 'Déjalo vacío para usar el plan de FCLM.', plan_src: 'plan de FCLM', manual: 'tu meta', of_goal: 'de la meta', now_rate: 'Ahora', no_procs: 'No hay procesos de FCLM para esta página. Agrégalos en Ajustes.', goal_col: 'Meta (vacío = plan de FCLM)', cancel: 'Cancelar', no_rate: 'sin rate', smaller: 'Más chico', bigger: 'Más grande', minimize: 'Minimizar', restore: 'Abrir', reset_pos: 'Regresar a la esquina', drag_hint: 'Arrastra aquí para mover · doble clic para minimizar',
+      find_path: 'Escribe para buscar un path (ej. linea1)', upd_avail: 'Actualización disponible', upd_click: 'clic para instalar', upd_latest: 'Ya tienes la última versión', upd_err: 'No se pudo revisar si hay actualización (GitHub)', upd_chk: 'Buscar actualización', upd_checking: 'Revisando…', flow_goal: 'Meta del turno', expected: 'Esperado', done_v: 'Hecho', hc_now: 'AAs ahora', hc_plan: 'plan', per_aa: 'Meta por AA', needed: 'Se necesita ahora', of_h: 'de', per_aa_hint: 'Meta por AA = volumen meta ÷ (horas del turno × AAs asignados ahora). Más AAs → meta por AA más baja; menos AAs → más alta.', our_vol: 'Nuestro volumen', hc_over: 'AAs (vacío = contar en Zone RA)', counted: 'Paths que cuentan', wp_up_hint: 'Sube el plan semanal (pestaña 📅 Plan) para ver la meta del turno.', flow_bar: 'Mostrar la barra de meta del turno en la página', left: 'faltan', plan: 'Plan', wp_upload: 'Subir el plan semanal (PDF, Excel o CSV)', wp_reading: 'Leyendo el plan…', wp_saved: 'Guardado', wp_weeks: 'Semanas guardadas', wp_none: 'Todavía no hay plan semanal para este turno. Sube el PDF del plan semanal (LP) — se guardan las metas de cada día y noche.', wp_shift: 'Este turno', wp_sec: 'Proceso', wp_rate: 'Rate del plan', wp_ours: 'Nuestra meta', wp_hc: 'HC necesario', wp_vol: 'Volumen', wp_used: 'se usa en esta página', wp_del: 'Borrar', wp_ours_hint: 'Escribe una meta más alta (ej. 240 en vez de 200). Vacío = rate del plan. Se queda hasta que la borres.', wp_map: 'Qué proceso del plan usa cada proceso de FCLM (nombre FCLM = proceso del plan)', wp_from: 'del plan semanal', ours: 'nuestra meta', wp_err_header: 'No se encontró la fila de turnos Day / Night en el archivo', wp_err_lib: 'No cargó el lector de archivos. Reinstala el script o usa Excel / CSV.', wp_other: 'Otros procesos del plan', wp_src: 'De dónde viene la meta',  goal: 'Meta', set_goal: 'Poner meta', goal_q: 'Rate meta para', goal_hint: 'Déjalo vacío para usar el plan de FCLM.', plan_src: 'plan de FCLM', manual: 'tu meta', of_goal: 'de la meta', now_rate: 'Ahora', no_procs: 'No hay procesos de FCLM para esta página. Agrégalos en Ajustes.', goal_col: 'Meta (vacío = plan de FCLM)', cancel: 'Cancelar', no_rate: 'sin rate', no_hrs: 'FCLM tiene unidades pero todavía no tiene horas pagadas', chk_hrs: 'Rate mucho más alto que los demás: revisa las horas de este AA en FCLM', smaller: 'Más chico', bigger: 'Más grande', minimize: 'Minimizar', restore: 'Abrir', reset_pos: 'Regresar a la esquina', drag_hint: 'Arrastra aquí para mover · doble clic para minimizar',
     },
   };
   const t = k => (TX[CFG.lang] || TX.en)[k] || TX.en[k] || k;
@@ -7585,11 +7585,26 @@ img.tcc-sq{margin:6px 0 0 22px!important;border-radius:12px!important;width:132p
     else { type = 'day'; start = at(ds); end = at(de); }
     return { type, start, fullEnd: end, end: new Date(Math.min(+end, +now)), key: type[0] + '_' + start.getFullYear() + pad(start.getMonth() + 1) + pad(start.getDate()) };
   }
-  const procText = () => (CFG.procs2 && CFG.procs2[PK] != null) ? CFG.procs2[PK] : (DEF_PROCS[PK] || '');
+  const procTextFor = pk => (CFG.procs2 && CFG.procs2[pk] != null) ? CFG.procs2[pk] : (DEF_PROCS[pk] || '');
+  const procText = () => procTextFor(PK);
+  const procListFor = pk => String(procTextFor(pk)).split('\n').map(l => { const m = l.match(/^\s*(.+?)\s*=\s*(\d{5,})\s*$/); return m ? { name: m[1], id: m[2] } : null; }).filter(Boolean);
+  // how each process is measured per AA and its goal per AA (editable in Settings): Process = UPH/JPH/CPH/PPH = goal
+  const DEF_RATECFG = {
+    TLC1: 'Manual Sort -Total = UPH = 220\nTO Palletize = JPH = 55\nTO RWC = JPH = 60',
+    QYY7: 'Transfer Out Pick = JPH = 60\nTO Palletize = JPH = 60',
+  };
+  const rateCfgText = () => (CFG.rateCfg && CFG.rateCfg[WH] != null) ? CFG.rateCfg[WH] : (DEF_RATECFG[WH] || '');
+  const rateCfgList = () => String(rateCfgText()).split('\n').map(l => { const m = l.split('=').map(x => x.trim()); if (m.length < 2 || !m[0]) return null; const mt = String(m[1] || '').toUpperCase(); return /^(UPH|JPH|CPH|PPH)$/.test(mt) ? { name: m[0], m: mt, plan: parseFloat(m[2]) || 0 } : null; }).filter(Boolean);
+  function rateCfg(proc) {
+    const n = normP(proc), n2 = normP(String(proc).replace(/\s*-\s*total$/i, ''));
+    return rateCfgList().find(r => { const x = normP(r.name), x2 = normP(r.name.replace(/\s*-\s*total$/i, '')); return x === n || x2 === n2 || x === n + 'total' || x + 'total' === n; }) || null;
+  }
+  const cfgMetric = (proc, ms) => { const r = rateCfg(proc); return r && ms.indexOf(r.m) >= 0 ? r.m : ''; };
   const procList = () => String(procText()).split('\n').map(l => { const m = l.match(/^\s*(.+?)\s*=\s*(\d{5,})\s*$/); return m ? { name: m[1], id: m[2] } : null; }).filter(Boolean);
   const KS = { jobs: 'J', units: 'U', cases: 'C', pallets: 'P' };
   const mLabel = m => m.indexOf(':') > 0 ? (m.split(':')[0] + ' ' + KS[m.split(':')[1]] + '/h') : m;
   const mShort = m => m.indexOf(':') > 0 ? KS[m.split(':')[1]] + '/h' : m;
+  const qtyOf = (e, m) => { if (m.indexOf(':') > 0) { const [a, k] = m.split(':'); return (e.acts && e.acts[a] && e.acts[a][k]) || 0; } return ({ UPH: e.units, CPH: e.cases, JPH: e.jobs, PPH: e.pallets }[m] || 0); };
   const rateOf = (e, m) => { const h = e.hours || 0; if (!(h > 0)) return 0;
     if (m.indexOf(':') > 0) { const [a, k] = m.split(':'); return ((e.acts && e.acts[a] && e.acts[a][k]) || 0) / h; }
     return ({ UPH: e.units, CPH: e.cases, JPH: e.jobs, PPH: e.pallets }[m] || 0) / h; };
@@ -7613,18 +7628,22 @@ img.tcc-sq{margin:6px 0 0 22px!important;border-radius:12px!important;width:132p
     if (!RAW) { RATES = null; return; }
     const byId = {}, fns = {}; CFG.metric = CFG.metric || {}; const WPN = wpNow();
     Object.entries(RAW.fns).forEach(([k, f]) => {
-      const ms = metricsOf(f.list), user = CFG.metric[k], metric = (user && ms.indexOf(user) >= 0) ? user : autoMetric(f.fn || f.proc, f.list);
-      const rows = f.list.map(e => ({ id: String(e.id), name: e.name, hours: e.hours, rate: metric ? +rateOf(e, metric).toFixed(1) : 0 }));
-      const ranked = rows.filter(e => e.hours >= CFG.minHours && e.rate > 0).sort((a, b) => b.rate - a.rate);
+      const ms = metricsOf(f.list), user = CFG.metric[k], metric = (user && ms.indexOf(user) >= 0) ? user : (cfgMetric(f.proc, ms) || autoMetric(f.fn || f.proc, f.list));
+      const rows = f.list.map(e => ({ id: String(e.id), name: e.name, hours: e.hours, rate: metric && e.hours > 0 ? +rateOf(e, metric).toFixed(1) : 0, qty: metric ? qtyOf(e, metric) : 0 }));
+      let ranked = rows.filter(e => e.hours >= CFG.minHours && e.rate > 0).sort((a, b) => b.rate - a.rate);
+      // a rate far above the others (e.g. many units but few paid hours in FCLM) is flagged, not ranked
+      if (ranked.length >= 4) { const md = ranked.map(e => e.rate)[Math.floor(ranked.length / 2)]; ranked.forEach(e => { if (md > 0 && e.rate > md * 2.5) e.flag = true; }); ranked = ranked.filter(e => !e.flag); }
       ranked.forEach((e, i) => { e.rank = i + 1; });
-      rows.forEach(e => (byId[e.id] = byId[e.id] || []).push({ k, proc: f.proc, fn: f.fn, metric: metric || 'HRS', rate: e.rate, hours: e.hours, rank: e.rank || null, of: ranked.length }));
+      rows.forEach(e => (byId[e.id] = byId[e.id] || []).push({ k, proc: f.proc, fn: f.fn, metric: metric || 'HRS', rate: e.rate, qty: e.qty, flag: !!e.flag, hours: e.hours, rank: e.rank || null, of: ranked.length }));
       // goal: your own goal for this function, else the FCLM plan rate of the process (only when it is the same unit)
       const own = ((CFG.fgoals || {})[PK] || {})[k], PL = RAW.plans || {}, pl = PL[normP(f.proc)] || PL[normP(f.proc) + 'total'] || PL[normP(f.proc.replace(/\s*-\s*total$/i, ''))] || null;
       const indirect = /lead|\bpa\b|problem|psolve|support|\bspt\b|spider|clerk|training|on boarding|admin|amnesty/i.test(f.proc + ' ' + (f.fn || ''));   // the plan of these is not a per-person rate
       const unitOk = pl && pl.plan > 0 && !indirect && ((metric === 'UPH' && /^(each|units?)?$/i.test(pl.unit)) || (metric === 'CPH' && /case/i.test(pl.unit)) || (metric === 'TPH' && /tote/i.test(pl.unit)) || (metric === 'PPH' && /pallet/i.test(pl.unit)));
       const wg = indirect ? null : wpGoalFor(f.proc, metric, WPN);
       // goal: 1) your goal for this job  2) the weekly plan (or our goal over it)  3) the FCLM plan
-      const goal = own > 0 ? +own : wg ? wg.goal : (unitOk ? +pl.plan : null), goalSrc = own > 0 ? 'manual' : wg ? wg.src : (goal ? 'plan' : '');
+      const rc = indirect ? null : rateCfg(f.proc), rcGoal = rc && rc.m === metric && rc.plan > 0 ? rc.plan : null;
+      // goal: 1) your goal for this job  2) the weekly plan (or our goal over it)  3) rate settings  4) the FCLM plan
+      const goal = own > 0 ? +own : wg ? wg.goal : rcGoal ? rcGoal : (unitOk ? +pl.plan : null), goalSrc = own > 0 ? 'manual' : wg ? wg.src : rcGoal ? 'rate' : (goal ? 'plan' : '');
       rows.forEach(e => { const it = byId[e.id][byId[e.id].length - 1]; it.goal = goal; it.goalSrc = goalSrc; });
       fns[k] = { proc: f.proc, fn: f.fn, metric: metric || 'HRS', metrics: ms, auto: !user, count: rows.length, ranked, goal, goalSrc, planInfo: pl || null };
     });
@@ -7646,7 +7665,7 @@ img.tcc-sq{margin:6px 0 0 22px!important;border-radius:12px!important;width:132p
       await Promise.all(procs.map(async p => {
         try {
           const r = parseFR(await getText(frURL(p.id, w.start, w.end)));
-          (r.emps || []).forEach(e => { if (!(e.hours > 0)) return; const fn = e.fn && e.fn !== '—' ? e.fn : ''; const k = p.name + (fn ? ' › ' + fn : '');
+          (r.emps || []).forEach(e => { if (!(e.hours > 0) && !((e.units || 0) + (e.cases || 0) + (e.jobs || 0) + (e.pallets || 0) > 0)) return; const fn = e.fn && e.fn !== '—' ? e.fn : ''; const k = p.name + (fn ? ' › ' + fn : '');
             (fns[k] = fns[k] || { proc: p.name, fn, list: [] }).list.push({ id: String(e.id), name: e.name, hours: e.hours, units: e.units || 0, cases: e.cases || 0, jobs: e.jobs || 0, pallets: e.pallets || 0, acts: e.acts || null }); });
         } catch (err) { if (err.message === 'LOGIN') login = true; errs.push(p.name + ': ' + err.message); }
       }));
@@ -7661,8 +7680,8 @@ img.tcc-sq{margin:6px 0 0 22px!important;border-radius:12px!important;width:132p
   const rateFor = emp => (RATES && emp && (RATES.byId[String(emp)] || [])[0]) || null;
 
   /* ---------- show rates on the Zone RA page ---------- */
-  const srcLbl = s => s === 'hc' ? '👥 ' + t('per_aa') : s === 'manual' ? '✏️ ' + t('manual') : s === 'ours' ? '✏️ ' + t('ours') : s === 'week' ? '📅 ' + t('wp_from') : s === 'plan' ? 'FCLM' : '';
-  const srcIco = s => s === 'hc' ? '👥' : s === 'manual' || s === 'ours' ? '✏️' : s === 'week' ? '📅' : s === 'plan' ? '' : '';
+  const srcLbl = s => s === 'rate' ? '⚙ ' + t('rate_set') : s === 'hc' ? '👥 ' + t('per_aa') : s === 'manual' ? '✏️ ' + t('manual') : s === 'ours' ? '✏️ ' + t('ours') : s === 'week' ? '📅 ' + t('wp_from') : s === 'plan' ? 'FCLM' : '';
+  const srcIco = s => s === 'rate' ? '⚙' : s === 'hc' ? '👥' : s === 'manual' || s === 'ours' ? '✏️' : s === 'week' ? '📅' : s === 'plan' ? '' : '';
   const pctCls = p => p >= 95 ? 'g1' : p >= 85 ? 'g2' : 'g3';
   function badge(i, goal) {
     goal = goal > 0 ? goal : null;
@@ -7671,7 +7690,10 @@ img.tcc-sq{margin:6px 0 0 22px!important;border-radius:12px!important;width:132p
     const md = i.rank && i.rank <= 3 ? medal(i.rank - 1) + ' ' : '';
     const tip = `${i.fn || i.proc}${i.fn ? ' (' + i.proc + ')' : ''} · ${mLabel(i.metric)} · ${fmt(i.hours, 2)} ${t('hrs')}${i.rank ? ' · #' + i.rank + ' ' + t('rank_of') + ' ' + i.of : ''}${goal ? ` · 🎯 ${t('goal')} ${fmt(goal)}${pct != null ? ' (' + pct + '%)' : ''}` : ''}`;
     i._pct = pct;
-    if (!(i.rate > 0) || i.hours < CFG.minHours) { i._pct = null; return { cls: 'g0', html: `⏱ ${fmt(i.hours, 1)}${t('hrs')}`, tip }; }
+    const qU = { UPH: 'U', CPH: 'C', JPH: 'J', PPH: 'P' }[i.metric] || (i.metric.indexOf(':') > 0 ? KS[i.metric.split(':')[1]] : ''), qs = i.qty > 0 ? ` · ${Math.round(i.qty).toLocaleString('en-US')} ${qU}` : '';
+    if (!(i.hours > 0) && i.qty > 0) { i._pct = null; return { cls: 'g0', html: `⏱ —${qs}`, tip: tip + ' · ' + t('no_hrs') }; }
+    if (!(i.rate > 0) || i.hours < CFG.minHours) { i._pct = null; return { cls: 'g0', html: `⏱ ${fmt(i.hours, 1)}${t('hrs')}${qs}`, tip }; }
+    if (i.flag) { i._pct = null; return { cls: 'gw', html: `⚠ <b>${fmt(i.rate)}</b> ${esc(mShort(i.metric))}`, tip: tip + ' · ' + t('chk_hrs') }; }
     return { cls, html: `${md}<b>${fmt(i.rate)}</b> ${esc(mShort(i.metric))}`, tip };
   }
   function askGoal(sec, unit) {
@@ -7716,7 +7738,7 @@ img.tcc-sq{margin:6px 0 0 22px!important;border-radius:12px!important;width:132p
       const SEC = new Map();   // each path section: which function most of its AAs do, its goal and its rate right now
       document.querySelectorAll('.section-container').forEach(sec => {
         const name = clean((sec.querySelector('.section-name') || {}).textContent || ''), by = {};
-        sec.querySelectorAll('.zone-associates .new-associate-card').forEach(cd => { const i = rateFor(cd.dataset.employeeId); if (!i) return; const b = by[i.k] || (by[i.k] = { k: i.k, h: 0, rh: 0, rhh: 0, metric: i.metric, fgoal: i.goal, src: i.goalSrc }); b.h += i.hours || 0; if (i.rate > 0 && i.hours >= CFG.minHours) { b.rh += i.rate * i.hours; b.rhh += i.hours; } });
+        sec.querySelectorAll('.zone-associates .new-associate-card').forEach(cd => { const i = rateFor(cd.dataset.employeeId); if (!i) return; const b = by[i.k] || (by[i.k] = { k: i.k, h: 0, rh: 0, rhh: 0, metric: i.metric, fgoal: i.goal, src: i.goalSrc }); b.h += i.hours || 0; if (i.rate > 0 && i.hours >= CFG.minHours && !i.flag) { b.rh += i.rate * i.hours; b.rhh += i.hours; } });
         const top = Object.values(by).sort((a, b) => b.h - a.h)[0] || null;
         const own = ((CFG.goals || {})[PK] || {})[name];
         const goal = own > 0 ? +own : (top && top.fgoal > 0 ? top.fgoal : null);
@@ -7758,7 +7780,7 @@ img.tcc-sq{margin:6px 0 0 22px!important;border-radius:12px!important;width:132p
           let g = hdr.querySelector('.zqm-goal');
           if (!RATES || !S) { if (g) g.remove(); }
           else {
-            const unit = S.metric ? mShort(S.metric) : '', pct = S.goal && S.now ? Math.round(S.now / S.goal * 100) : null;
+            const unit = S.metric && S.metric !== 'HRS' ? mShort(S.metric) : '', pct = S.goal && S.now ? Math.round(S.now / S.goal * 100) : null;
             const gh = `${S.goal ? `🎯${srcIco(S.src)} <b>${fmt(S.goal)}</b>` : `🎯 <u>${esc(t('set_goal'))}</u>`}${S.now != null ? ` · ⚡ <b>${fmt(S.now)}</b>` : ''} <small>${esc(unit)}</small>${pct != null ? ` · <b>${pct}%</b>` : ''}`;
             const gc = 'zqm-goal ' + (pct != null ? pctCls(pct) : 'g0');
             if (!g) { g = document.createElement('span'); g.dataset.sec = S.name; const stats = hdr.querySelector('.section-stats'); if (stats) stats.before(g); else hdr.appendChild(g);
@@ -7772,7 +7794,7 @@ img.tcc-sq{margin:6px 0 0 22px!important;border-radius:12px!important;width:132p
         let el = sec.querySelector(':scope > .zqm-sectop');
         if (!CFG.showSectionTop || !RATES) { if (el) el.remove(); return; }
         const rows = [...sec.querySelectorAll('.zone-associates .new-associate-card')].map(c => {
-          const i = rateFor(c.dataset.employeeId); return i && i.rate > 0 && i.hours >= CFG.minHours ? { n: c.dataset.employeeFName || c.dataset.userId, i } : null;
+          const i = rateFor(c.dataset.employeeId); return i && i.rate > 0 && i.hours >= CFG.minHours && !i.flag ? { n: c.dataset.employeeFName || c.dataset.userId, i } : null;
         }).filter(Boolean).sort((a, b) => b.i.rate - a.i.rate).slice(0, CFG.topN);
         const html = rows.length ? '🏆 ' + rows.map((r, k) => `${medal(k)} ${esc(r.n)} <b>${fmt(r.i.rate)}</b><small>${esc(mShort(r.i.metric))}</small>`).join(' · ') : '';
         if (!html) { if (el) el.remove(); return; }
@@ -7822,6 +7844,7 @@ img.tcc-sq{margin:6px 0 0 22px!important;border-radius:12px!important;width:132p
 .zqm-rate{margin:2px auto 1px;font:11px/1.15 "Segoe UI",Arial,sans-serif;padding:2px 3px;border-radius:6px;color:#111;text-align:center;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}
 .zqm-rate .r{white-space:nowrap;font-size:12px}.zqm-rate .f{font-size:9px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .zqm-rate.none{opacity:.75}
+.zqm-rate.gw{background:#ffd7a8;outline:1px dashed #c2410c}
 .zqm-goal{margin-left:auto;margin-right:6px;font:12px/1.2 "Segoe UI",Arial,sans-serif;color:#111;background:#e3e6ea;border-radius:8px;padding:3px 8px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.2)}
 .zqm-goal.g1{background:#b7f5c4}.zqm-goal.g2{background:#ffe9a6}.zqm-goal.g3{background:#ffc2bd}.zqm-goal small{color:#444;margin-left:1px}.zqm-goal u{text-decoration:underline dotted}
 .zqm-goal:hover{outline:2px solid #2f80ed}
@@ -7852,7 +7875,10 @@ img.tcc-sq{margin:6px 0 0 22px!important;border-radius:12px!important;width:132p
 #zqm-pop .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}#zqm-pop .chip{background:#1d2a3d;border:1px solid #2f4a6e;color:#bfe0ff;border-radius:12px;padding:3px 8px;font-size:11px;cursor:pointer}
 #zqm-pop .btns{display:flex;gap:6px;margin-top:8px}#zqm-pop .btns button{flex:1;padding:9px;border:0;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer}
 #zqm-pop .go{background:#2f80ed;color:#fff}#zqm-pop .go:disabled{opacity:.5}#zqm-pop .cn{background:#2a3242;color:#ddd}
-#zqm-pop .res{margin-top:6px;font-size:12px}#zqm-pop .bad{color:#ff8a80}#zqm-pop .sm{color:#99a2b3;font-size:11px}
+#zqm-pop .res{margin-top:6px;font-size:12px}
+#zqm-pop{width:340px}#zqm-pop .chip.ar.on{background:#2f80ed;border-color:#2f80ed;color:#fff}
+#zqm-pop .dest{margin:6px 0 0;min-height:18px}#zqm-pop .all{margin-top:6px;border-top:1px solid rgba(255,255,255,.1);padding-top:6px;max-height:120px;overflow:auto}
+#zqm-pop .ar{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;padding:2px 0}#zqm-pop .ar small{color:#99a2b3}#zqm-pop .bad{color:#ff8a80}#zqm-pop .sm{color:#99a2b3;font-size:11px}
 .zqm-picked{outline:3px solid #2f80ed!important;outline-offset:1px}
 `;
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
@@ -8047,6 +8073,7 @@ img.tcc-sq{margin:6px 0 0 22px!important;border-radius:12px!important;width:132p
       <div class="chk"><input type="checkbox" id="zqs-flowbar" ${CFG.showFlowBar ? 'checked' : ''}><span>${t('flow_bar')}</span></div>
       <label>${t('shifts')}</label><div class="zqm-row"><div><span class="sm">${t('day')}</span><input type="text" id="zqs-day" value="${esc(CFG.shifts.day.join('-'))}"></div><div><span class="sm">${t('night')}</span><input type="text" id="zqs-night" value="${esc(CFG.shifts.night.join('-'))}"></div></div>
       <label>${t('procs')} — ${esc(PK.toUpperCase())}</label><textarea id="zqs-procs">${esc(procText())}</textarea>
+      <label>${t('rate_cfg')} — ${esc(WH)}</label><textarea id="zqs-ratecfg" style="min-height:70px">${esc(rateCfgText())}</textarea>
       <div class="zqm-row" style="margin-top:8px"><button class="mini" data-a="reset">${t('reset')}</button><button class="go" style="margin:0" data-a="saveset">${t('save')}</button></div>
       <div class="sm" style="margin-top:8px">v${VER} · Justice Menyah (jmenyah)</div><div class="out" id="zqm-out"></div>`;
   }
@@ -8057,6 +8084,7 @@ img.tcc-sq{margin:6px 0 0 22px!important;border-radius:12px!important;width:132p
     const sp = v => { const m = String(v).match(/(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/); return m ? [m[1], m[2]] : null; };
     CFG.shifts.day = sp(g('zqs-day').value) || CFG.shifts.day; CFG.shifts.night = sp(g('zqs-night').value) || CFG.shifts.night;
     const pv = g('zqs-procs').value.trim(); CFG.procs2 = CFG.procs2 || {}; CFG.procs2[PK] = pv;
+    const rv = g('zqs-ratecfg').value.trim(); CFG.rateCfg = CFG.rateCfg || {}; CFG.rateCfg[WH] = rv;
     save(); build(); shell(); decorate(); loadRates(true);
   }
 
@@ -8075,7 +8103,7 @@ img.tcc-sq{margin:6px 0 0 22px!important;border-radius:12px!important;width:132p
     if (act === 'wpmapsave') { CFG.wpMap = $('#zqm-wpmap').value; save(); build(); decorate(); paintPlan($('#zqm-bd')); return; }
     if (act === 'wpmapreset') { CFG.wpMap = null; save(); build(); decorate(); paintPlan($('#zqm-bd')); return; }
     const wd = e.target.closest('[data-wpdel]'); if (wd) { if (W.confirm(t('wp_del') + ' ' + wd.dataset.wpdel + '?')) { wpDelete(wd.dataset.wpdel); build(); decorate(); paintPlan($('#zqm-bd')); } return; }
-    if (act === 'reset') { if (CFG.procs2) delete CFG.procs2[PK]; save(); paintSet($('#zqm-bd')); return; }
+    if (act === 'reset') { if (CFG.procs2) delete CFG.procs2[PK]; if (CFG.rateCfg) delete CFG.rateCfg[WH]; save(); paintSet($('#zqm-bd')); return; }
     if (act === 'copylog') { try { await navigator.clipboard.writeText(logText()); a.textContent = '✓ ' + t('copied'); } catch (er) { W.prompt('', logText()); } return; }
     if (e.target.id === 'zqm-go') { doMove(); return; }
     const rec = e.target.closest('[data-rec]'); if (rec) { const r = CFG.recent[+rec.dataset.rec]; if (r) { $('#zqm-area').value = r.dept + '/' + r.area; await fillZones(r.section + '|' + r.zone); } return; }
@@ -8123,15 +8151,17 @@ img.tcc-sq{margin:6px 0 0 22px!important;border-radius:12px!important;width:132p
     POP = document.createElement('div'); POP.id = 'zqm-pop';
     POP.innerHTML = `<div class="ph"><b>⇄ ${esc(name)} <span class="sm">${esc(login)}</span></b><button class="x" data-p="close" title="${esc(t('cancel'))}">×</button></div>
       <div class="pb"><div class="now" id="zp-now">…</div>
+      <div class="chips" id="zp-areas"></div>
       <select id="zp-area"></select>
+      <div class="now dest" id="zp-dest"></div>
       <input type="text" id="zp-find" placeholder="${esc(t('find_path'))}" autocomplete="off">
-      <select id="zp-zone" size="8"></select>
+      <select id="zp-zone" size="7"></select>
       ${CFG.recent.length ? `<div class="chips">${CFG.recent.map((r, i) => `<span class="chip" data-prec="${i}">${esc(r.areaName)} › ${esc(r.zone)}</span>`).join('')}</div>` : ''}
       <div class="btns"><button class="cn" data-p="close">${t('cancel')}</button><button class="go" id="zp-go">⇄ ${t('btn_move')}</button></div>
-      <div class="res" id="zp-res"></div></div>`;
+      <div class="res" id="zp-res"></div><div class="all" id="zp-all"></div></div>`;
     document.body.appendChild(POP);
     // open right next to the mouse, kept inside the screen
-    const W0 = 320, H0 = POP.offsetHeight || 440, mx = ev ? ev.clientX : innerWidth / 2, my = ev ? ev.clientY : innerHeight / 2;
+    const W0 = 340, H0 = POP.offsetHeight || 500, mx = ev ? ev.clientX : innerWidth / 2, my = ev ? ev.clientY : innerHeight / 2;
     let x = mx + 14, y = my - 60; if (x + W0 > innerWidth - 8) x = mx - W0 - 14; x = Math.max(8, Math.min(innerWidth - W0 - 8, x)); y = Math.max(8, Math.min(innerHeight - H0 - 8, y));
     Object.assign(POP.style, { left: x + 'px', top: y + 'px' });
     dragBy(POP, '.ph', () => {});
@@ -8154,8 +8184,73 @@ img.tcc-sq{margin:6px 0 0 22px!important;border-radius:12px!important;width:132p
     const groups = {}; list.forEach(a => (groups[a.deptName] = groups[a.deptName] || []).push(a));
     const df = CFG.lastDest || list.find(a => a.dept === D && a.area !== A) || list[0] || {};
     q('#zp-area').innerHTML = Object.entries(groups).map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(a => `<option value="${esc(a.dept + '/' + a.area)}" ${a.dept === df.dept && a.area === df.area ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</optgroup>`).join('');
+    const qa = list.filter(a => !(a.dept === D && a.area === A));
+    q('#zp-areas').innerHTML = qa.map(a => `<span class="chip ar${a.dept === df.dept && a.area === df.area ? ' on' : ''}" data-parea="${esc(a.dept + '/' + a.area)}">${esc(a.name)}</span>`).join('');
+    popAllRates(); popAreaRate();
     await popZones(CFG.lastDest ? CFG.lastDest.section + '|' + CFG.lastDest.zone : '');
     const f = q('#zp-find'); if (f) f.focus();
+  }
+
+  // ---- rates of other areas (e.g. Pick while you are on Sort): loaded only when you pick that area in the pop-up, kept 10 min ----
+  const areaRaw = pk => { if (pk === PK && RAW) return RAW; const c = store.get('zqm_raw_' + pk, null); return c && c.key === shiftWin().key ? c : null; };
+  const AREA_BUSY = {};
+  async function ensureArea(pk) {
+    if (pk === PK) return RAW;
+    const w = shiftWin(), bucket = Math.floor(Date.now() / 6e5), c = store.get('zqm_raw_' + pk, null);
+    if (c && c.key === w.key && (c.bucket === bucket || c.abucket === bucket)) return c;
+    if (AREA_BUSY[pk]) return AREA_BUSY[pk];
+    const procs = procListFor(pk); if (!procs.length) return c && c.key === w.key ? c : null;
+    AREA_BUSY[pk] = (async () => {
+      const fns = {}, errs = [];
+      await Promise.all(procs.map(async pr => {
+        try {
+          const r = parseFR(await getText(frURL(pr.id, w.start, w.end)));
+          (r.emps || []).forEach(e => { if (!(e.hours > 0) && !((e.units || 0) + (e.cases || 0) + (e.jobs || 0) + (e.pallets || 0) > 0)) return; const fn = e.fn && e.fn !== '—' ? e.fn : ''; const k = pr.name + (fn ? ' › ' + fn : '');
+            (fns[k] = fns[k] || { proc: pr.name, fn, list: [] }).list.push({ id: String(e.id), name: e.name, hours: e.hours, units: e.units || 0, cases: e.cases || 0, jobs: e.jobs || 0, pallets: e.pallets || 0, acts: e.acts || null }); });
+        } catch (err) { errs.push(pr.name + ': ' + err.message); }
+      }));
+      const out = { key: w.key, bucket: -1, abucket: bucket, ts: Date.now(), win: { start: +w.start, end: +w.end, type: w.type }, errs, fns, plans: (c && c.key === w.key && c.plans) || {} };
+      if (Object.keys(fns).length || !c) store.set('zqm_raw_' + pk, out);
+      return Object.keys(fns).length ? out : (c && c.key === w.key ? c : out);
+    })();
+    try { return await AREA_BUSY[pk]; } finally { delete AREA_BUSY[pk]; }
+  }
+  // one AA's rates in one area (same rate settings as the page)
+  function aaRows(emp, raw) {
+    const out = []; if (!raw || !emp) return out;
+    Object.entries(raw.fns || {}).forEach(([k, f]) => {
+      const e = f.list.find(x => String(x.id) === String(emp)); if (!e) return;
+      const ms = metricsOf(f.list), user = (CFG.metric || {})[k];
+      const metric = (user && ms.indexOf(user) >= 0) ? user : (cfgMetric(f.proc, ms) || autoMetric(f.fn || f.proc, f.list));
+      const rc = rateCfg(f.proc), ownG = ((CFG.fgoals || {})[PK] || {})[k];
+      const goal = ownG > 0 ? +ownG : rc && rc.m === metric && rc.plan > 0 ? rc.plan : null;
+      out.push({ k, proc: f.proc, fn: f.fn, metric: metric || 'HRS', rate: metric && e.hours > 0 ? rateOf(e, metric) : 0, hours: e.hours || 0, qty: metric ? qtyOf(e, metric) : 0, goal });
+    });
+    return out.sort((a, b) => b.hours - a.hours);
+  }
+  function aaLine(r, areaName) {
+    const pc = r.goal > 0 && r.rate > 0 && r.hours >= CFG.minHours ? Math.round(r.rate / r.goal * 100) : null;
+    const col = pc == null ? '#aab4c5' : pc >= 95 ? '#32d74b' : pc >= 85 ? '#ffd60a' : '#ff6b6b';
+    const rt = r.rate > 0 && r.hours >= CFG.minHours ? `<b>${fmt(r.rate)}</b> ${esc(mShort(r.metric))}` : (r.qty > 0 ? `⏱ ${fmt(r.hours, 1)}${t('hrs')} · ${Math.round(r.qty).toLocaleString('en-US')}` : `⏱ ${fmt(r.hours, 1)}${t('hrs')}`);
+    return `<div class="ar"><span>${areaName ? `<b>${esc(areaName)}</b> · ` : ''}${esc(r.fn || r.proc)}</span><span>${rt}${pc != null ? ` · <b style="color:${col}">${pc}%</b>` : ''}${r.goal > 0 ? ` <small>🎯${fmt(r.goal)}</small>` : ''} <small>${fmt(r.hours, 1)}${t('hrs')}</small></span></div>`;
+  }
+  function popAllRates() {
+    if (!POP) return; const el = POP.querySelector('#zp-all'), login = POP.querySelector('.ph .sm').textContent, emp = (PEOPLE[login] || {}).empId; if (!el) return;
+    const lines = []; (AREAS || []).forEach(a => { const pk = a.dept + '/' + a.area; aaRows(emp, areaRaw(pk)).forEach(r => lines.push(aaLine(r, a.name))); });
+    el.innerHTML = lines.length ? `<div class="sm">${t('rates_shift')}</div>${lines.join('')}` : `<div class="sm">${t('rates_shift')}: —</div>`;
+  }
+  async function popAreaRate() {
+    if (!POP) return; const el = POP.querySelector('#zp-dest'); if (!el) return;
+    const pk = POP.querySelector('#zp-area').value, a = (AREAS || []).find(x => x.dept + '/' + x.area === pk), login = POP.querySelector('.ph .sm').textContent, emp = (PEOPLE[login] || {}).empId;
+    if (!emp) { el.innerHTML = ''; return; }
+    if (!procListFor(pk).length) { el.innerHTML = `<span class="sm">${esc(a ? a.name : pk)}: ${t('no_procs_area')}</span>`; return; }
+    el.innerHTML = `<span class="sm">${esc(a ? a.name : pk)}: ${t('loading_area')}</span>`;
+    try {
+      const raw = await ensureArea(pk); if (!POP || POP.querySelector('#zp-area').value !== pk) return;
+      const rows = aaRows(emp, raw);
+      el.innerHTML = rows.length ? rows.map(r => aaLine(r, a ? a.name : pk)).join('') : `<span class="sm">${esc(a ? a.name : pk)}: ${t('no_area_hrs')}</span>`;
+    } catch (e) { el.innerHTML = `<span class="bad">${esc(e.message || e)}</span>`; }
+    popAllRates();
   }
   async function popZones(want) { try { await popZones0(want); } catch (e) { console.warn('[TLC1/QYY7 ZoneRa] paths', e); const s = POP && POP.querySelector('#zp-zone'); if (s) s.innerHTML = `<option disabled>⚠ ${esc(e.message || e)}</option>`; } }
   async function popZones0(want) {
@@ -8190,9 +8285,10 @@ img.tcc-sq{margin:6px 0 0 22px!important;border-radius:12px!important;width:132p
     if (!POP.contains(e.target)) { if (!e.target.closest('.zqm-mv')) closePop(); return; }
     if (e.target.closest('[data-p="close"]')) { closePop(); return; }
     if (e.target.id === 'zp-go') { popMove(); return; }
-    const ch = e.target.closest('[data-prec]'); if (ch) { const r = CFG.recent[+ch.dataset.prec]; if (r) { POP.querySelector('#zp-area').value = r.dept + '/' + r.area; POP.querySelector('#zp-find').value = ''; popZones(r.section + '|' + r.zone).then(() => { const g = POP && POP.querySelector('#zp-go'); if (g) g.focus(); }); } }
+    const pa = e.target.closest('[data-parea]'); if (pa) { const sel = POP.querySelector('#zp-area'); sel.value = pa.dataset.parea; POP.querySelectorAll('[data-parea]').forEach(x => x.classList.toggle('on', x === pa)); POP.querySelector('#zp-find').value = ''; popZones(); popAreaRate(); const f = POP.querySelector('#zp-find'); if (f) f.focus(); return; }
+    const ch = e.target.closest('[data-prec]'); if (ch) { const r = CFG.recent[+ch.dataset.prec]; if (r) { POP.querySelector('#zp-area').value = r.dept + '/' + r.area; POP.querySelector('#zp-find').value = ''; popZones(r.section + '|' + r.zone).then(() => { const g = POP && POP.querySelector('#zp-go'); if (g) g.focus(); }); popAreaRate(); } }
   }, true);
-  document.addEventListener('change', e => { if (POP && e.target.id === 'zp-area') { POP.querySelector('#zp-find').value = ''; popZones(); } });
+  document.addEventListener('change', e => { if (POP && e.target.id === 'zp-area') { POP.querySelector('#zp-find').value = ''; POP.querySelectorAll('[data-parea]').forEach(x => x.classList.toggle('on', x.dataset.parea === e.target.value)); popZones(); popAreaRate(); } });
   let fT = null;
   document.addEventListener('input', e => { if (POP && e.target.id === 'zp-find') { clearTimeout(fT); fT = setTimeout(() => popZones(), 200); } });
   document.addEventListener('dblclick', e => { if (POP && e.target.closest('#zp-zone option')) popMove(); });
