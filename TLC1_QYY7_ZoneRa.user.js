@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TLC1/QYY7 ZoneRa
 // @namespace    https://zone-ra.amazon.dev/tlc1-quick-move
-// @version      3.0.0
+// @version      3.0.1
 // @description  Zone RA only: move an AA to another path or area (Sort, Pick, Dock, Receive, Stow…) in one step, and see each AA's rate under their photo. By Justice Menyah (jmenyah).
 // @author       Justice Menyah (jmenyah)
 // @homepageURL  https://github.com/justicemenyah/TLC1-QYY7-ZoneRa
@@ -27,7 +27,7 @@
 (function () {
   const zoneRa = function () {
   'use strict';
-  const VER = (() => { try { return GM_info.script.version || '3.0.0'; } catch (e) { return '3.0.0'; } })();
+  const VER = (() => { try { return GM_info.script.version || '3.0.1'; } catch (e) { return '3.0.1'; } })();
   if (location.hostname !== 'zone-ra.amazon.dev') return;
   const PM = location.pathname.match(/^\/roster\/([^/]+)\/([^/]+)\/([^/]+)\/?/);
   if (!PM) return;
@@ -911,11 +911,12 @@
         if (emp) { EMP2LOGIN[emp] = login; PEOPLE[login] = Object.assign(PEOPLE[login] || {}, { login, empId: emp, fname: card.dataset.employeeFName || card.dataset.employeeFname }); }
         if (!card.querySelector(':scope > .zqm-mv')) {
           card.style.setProperty('position', 'relative', 'important');
-          const b = document.createElement('div'); b.className = 'zqm-mv'; b.textContent = '⇄'; b.title = t('move_this'); b.setAttribute('draggable', 'false');
+          const b = document.createElement('div'); b.className = 'zqm-mv'; b.textContent = '⇄ ' + t('move'); b.title = t('move_this'); b.setAttribute('draggable', 'false');
           ['mousedown', 'pointerdown', 'dragstart'].forEach(ev => b.addEventListener(ev, e => e.stopPropagation()));
           b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); openPop(login, card, e); });
           card.appendChild(b);
         }
+        { const mvb = card.querySelector(':scope > .zqm-mv'); if (mvb && card.lastElementChild !== mvb) card.appendChild(mvb); }
         let el = card.querySelector(':scope > .zqm-rate');
         if (!CFG.showBadges) { if (el) el.remove(); return; }
         const i = rateFor(emp);
@@ -993,7 +994,7 @@
 #zqm.min.upd{background:#16a34a;animation:zqmblink 1s ease-in-out infinite}
 #zqm.min .zupdb{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);background:#fff;color:#15803d;border:0;border-radius:8px;padding:0 4px;font:800 10px/14px Consolas,monospace;cursor:pointer;white-space:nowrap}
 @keyframes zqmblink{0%,100%{box-shadow:0 0 0 0 rgba(22,163,74,.9);filter:brightness(1)}50%{box-shadow:0 0 0 7px rgba(22,163,74,0);filter:brightness(1.25)}}#zqm.min .tabs,#zqm.min .bd{display:none}#zqm.min .hd{border-radius:12px}
-.zqm-mv{position:absolute!important;top:2px!important;right:2px!important;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:#2f80ed;color:#fff;font-size:13px;font-weight:700;cursor:pointer;z-index:5;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.zqm-mv{position:static!important;display:block;width:calc(100% - 8px);box-sizing:border-box;margin:4px auto 2px;padding:3px 0;text-align:center;border-radius:6px;background:#2f80ed;color:#fff;font:700 12px/1.2 "Segoe UI",Arial,sans-serif;cursor:pointer;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.3)}
 .zqm-mv:hover{background:#1b5fc1}
 .zqm-rate{margin:2px auto 1px;font:11px/1.15 "Segoe UI",Arial,sans-serif;padding:2px 3px;border-radius:6px;color:#111;text-align:center;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}
 .zqm-rate .r{white-space:nowrap;font-size:12px}.zqm-rate .f{font-size:9px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
